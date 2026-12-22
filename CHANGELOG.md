@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/linchpin/release-post/compare/v1.2.0...v1.3.0) (2026-12-22)
+
+
+### Features
+
+* **NO-TASK:** Send the product type and publish date with a release ([#13](https://github.com/linchpin/release-post/issues/13)) ([a307f64](https://github.com/linchpin/release-post/commit/a307f6421f60980ddfc90c595c0af4cae5ccc95f))
+
 ## [1.2.0](https://github.com/linchpin/release-post/compare/v1.1.0...v1.2.0) (2026-09-17)
 
 
