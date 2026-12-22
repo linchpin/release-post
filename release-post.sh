@@ -97,8 +97,10 @@ PAYLOAD="$(
     --arg repository "${REPOSITORY}" \
     --arg tag "${TAG}" \
     --arg product "${PRODUCT:-}" \
+    --arg product_type "${PRODUCT_TYPE:-}" \
     --arg body "${RELEASE_NOTES}" \
     --arg html_url "${RELEASE_URL:-}" \
+    --arg published_at "${PUBLISHED_AT:-}" \
     --argjson prerelease "$([ "${PRERELEASE:-false}" = "true" ] && echo true || echo false)" \
     --argjson force "$([ "${FORCE:-false}" = "true" ] && echo true || echo false)" \
     '{
@@ -109,7 +111,9 @@ PAYLOAD="$(
       html_url: $html_url,
       prerelease: $prerelease,
       force: $force
-    }'
+    }
+    + (if $product_type == "" then {} else { product_type: $product_type } end)
+    + (if $published_at == "" then {} else { published_at: $published_at } end)'
 )"
 
 if [ "${DRY_RUN:-false}" = "true" ]; then

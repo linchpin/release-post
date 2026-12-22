@@ -44,9 +44,9 @@ Please see [CHANGELOG.md](CHANGELOG.md) for release history.
    GitHub release with generated notes.
 2. **This action**, triggered by `release: published`, POSTs the release to the site and
    writes the outcome to the job's outputs and summary.
-3. **The site** authenticates the request and creates or updates a draft `post` from it.
+3. **The site** authenticates the request and creates or updates a draft post from it.
    Linchpin's endpoint renders the changelog to blocks, generates an overview above it, and
-   files the post under a **Releases** category tagged with the product name. Yours can do
+   files it under the product in the site's release archive. Yours can do
    as little as post the changelog.
 4. **A human** reviews the draft in wp-admin and publishes it.
 
@@ -180,7 +180,8 @@ Most release-please workflows only declare `release_created` in their `outputs` 
 | `site-url` | yes | | Origin of the site, e.g. `https://blog.example.com`. No trailing slash, no `/wp-json` |
 | `wp-user` | see note | | WordPress username the Application Password belongs to |
 | `wp-app-password` | see note | | The Application Password |
-| `product` | no | repo name, prettified | Display name for the title and tag |
+| `product` | no | repo name, prettified | Display name for the title, and what the post is filed under |
+| `product-type` | no | the site's default | `plugin`, `product` or `service`, for a site that files releases by kind |
 | `endpoint` | no | `/wp-json/release-post/v1/post` | REST route path, relative to `site-url` |
 | `cf-access-client-id` | no | | Cloudflare Access service token ID. Required when the site is behind Access |
 | `cf-access-client-secret` | no | | Cloudflare Access service token secret |
@@ -188,6 +189,7 @@ Most release-please workflows only declare `release_created` in their `outputs` 
 | `tag` | no | `github.event.release.tag_name` | Release tag, e.g. `v2.7.0` |
 | `release-notes` | no | `github.event.release.body` | Release notes markdown |
 | `release-url` | no | `github.event.release.html_url` | Canonical URL of the release |
+| `published-at` | no | `github.event.release.published_at` | When the release was published, ISO 8601 |
 | `prerelease` | no | `github.event.release.prerelease` | Skipped by the endpoint unless `force` is set |
 | `force` | no | `false` | Rewrite even when published or hand-edited |
 | `dry-run` | no | `false` | Print the payload, post nothing |
@@ -250,11 +252,15 @@ register the same contract under any namespace and callers pass it as `endpoint`
   "body": "## [2.7.0](…) (2026-09-01)\n\n### Features\n\n* …",
   "html_url": "https://github.com/acme/acme-blocks/releases/tag/v2.7.0",
   "prerelease": false,
-  "force": false
+  "force": false,
+  "product_type": "plugin",
+  "published_at": "2026-09-01T14:03:00Z"
 }
 ```
 
 `product` may be an empty string, in which case the site derives a name from `repository`.
+`product_type` and `published_at` are left out when they are not set, and a site may ignore
+them.
 
 **Response.** HTTP `200` with a JSON body:
 
@@ -284,14 +290,15 @@ present. A non-JSON body is reported as a probable Access or WAF challenge.
 The contract leaves the post's shape to the site. For reference, Linchpin's endpoint writes:
 
 - **Title** — product and version, e.g. *Linchpin Blocks 2.7.0*.
-- **Masthead** — the title and a one-line summary, on the standard cyan page header.
+- **Excerpt** — a one-line summary, which the site's release template shows under the title.
 - **What's new** — two or three paragraphs generated from the release notes.
 - **Changelog** — release-please's own sections and entries, converted to blocks. Not
   generated, so it cannot misreport what shipped. Bare commit-hash links and the internal
   `NO-TASK` scope marker are dropped; both are restorable with a filter on the site.
 - **Links** — the release on GitHub, and the compare diff when the notes carry one.
 
-It is filed as a draft `post` in the **Releases** category, tagged with the product name.
+It is a draft in a release post type, filed under the product and its kind, and dated the day
+the release was published.
 
 ## Setup
 
@@ -303,8 +310,8 @@ On the receiving site, once, before the first repo opts in:
 3. **A Cloudflare Access service token**, only if the site is behind Access, with a Service
    Auth policy scoped to the endpoint path. A dedicated token keeps the blast radius on that
    one path. Store as `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`.
-4. **Whatever the endpoint expects to exist.** Linchpin's wants a `Releases` category
-   created up front, because it files posts there without capability-checking terms.
+4. **Whatever the endpoint expects to exist.** Linchpin's needs nothing up front: it adds a
+   product to the release archive the first time that product ships.
 
 The secrets can live on each repo or once at org level — the action does not care, it only
 reads the inputs. Repo-level is the safer default while this is being proven out; promoting

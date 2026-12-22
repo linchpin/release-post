@@ -33,9 +33,16 @@ inputs:
     default: "/wp-json/release-post/v1/post"
   product:
     description: >-
-      Human-readable product name used in the post title and as the post tag,
+      Human-readable product name used in the post title and to file the post,
       e.g. "Acme Blocks". Defaults to the repository name with separators
       turned into spaces, which is usually close but rarely how you'd write it.
+    required: false
+    default: ""
+  product-type:
+    description: >-
+      What the product is, for a site that files releases by kind: plugin,
+      product or service. Sent only when set, so the site's own default applies
+      otherwise.
     required: false
     default: ""
   wp-user:
@@ -78,6 +85,10 @@ inputs:
     description: "Canonical URL of the GitHub release"
     required: false
     default: ${{ github.event.release.html_url }}
+  published-at:
+    description: "When the release was published, as an ISO 8601 date. Sent only when set"
+    required: false
+    default: ${{ github.event.release.published_at }}
   prerelease:
     description: >-
       Whether this is a prerelease. Prereleases are skipped by the endpoint
@@ -129,6 +140,7 @@ runs:
         SITE_URL: ${{ inputs.site-url }}
         ENDPOINT_PATH: ${{ inputs.endpoint }}
         PRODUCT: ${{ inputs.product }}
+        PRODUCT_TYPE: ${{ inputs.product-type }}
         WP_USER: ${{ inputs.wp-user }}
         WP_APP_PASSWORD: ${{ inputs.wp-app-password }}
         CF_ACCESS_CLIENT_ID: ${{ inputs.cf-access-client-id }}
@@ -137,6 +149,7 @@ runs:
         TAG: ${{ inputs.tag }}
         RELEASE_NOTES: ${{ inputs.release-notes }}
         RELEASE_URL: ${{ inputs.release-url }}
+        PUBLISHED_AT: ${{ inputs.published-at }}
         PRERELEASE: ${{ inputs.prerelease }}
         FORCE: ${{ inputs.force }}
         DRY_RUN: ${{ inputs.dry-run }}
