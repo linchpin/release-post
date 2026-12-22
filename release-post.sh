@@ -101,6 +101,7 @@ PAYLOAD="$(
     --arg body "${RELEASE_NOTES}" \
     --arg html_url "${RELEASE_URL:-}" \
     --arg published_at "${PUBLISHED_AT:-}" \
+    --arg private "${PRIVATE:-}" \
     --argjson prerelease "$([ "${PRERELEASE:-false}" = "true" ] && echo true || echo false)" \
     --argjson force "$([ "${FORCE:-false}" = "true" ] && echo true || echo false)" \
     '{
@@ -113,7 +114,8 @@ PAYLOAD="$(
       force: $force
     }
     + (if $product_type == "" then {} else { product_type: $product_type } end)
-    + (if $published_at == "" then {} else { published_at: $published_at } end)'
+    + (if $published_at == "" then {} else { published_at: $published_at } end)
+    + (if $private == "" then {} else { private: ($private == "true") } end)'
 )"
 
 if [ "${DRY_RUN:-false}" = "true" ]; then

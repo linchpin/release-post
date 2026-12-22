@@ -89,6 +89,12 @@ inputs:
     description: "When the release was published, as an ISO 8601 date. Sent only when set"
     required: false
     default: ${{ github.event.release.published_at }}
+  private:
+    description: >-
+      Whether the repository is private (true/false), so the site can leave out
+      links its visitors cannot open. Sent only when set.
+    required: false
+    default: ${{ github.event.repository.private }}
   prerelease:
     description: >-
       Whether this is a prerelease. Prereleases are skipped by the endpoint
@@ -150,6 +156,7 @@ runs:
         RELEASE_NOTES: ${{ inputs.release-notes }}
         RELEASE_URL: ${{ inputs.release-url }}
         PUBLISHED_AT: ${{ inputs.published-at }}
+        PRIVATE: ${{ inputs.private }}
         PRERELEASE: ${{ inputs.prerelease }}
         FORCE: ${{ inputs.force }}
         DRY_RUN: ${{ inputs.dry-run }}
