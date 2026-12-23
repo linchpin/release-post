@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/linchpin/release-post/compare/v1.3.0...v1.4.0) (2026-12-23)
+
+
+### Features
+
+* **NO-TASK:** Tell the site when the repository is private ([#15](https://github.com/linchpin/release-post/issues/15)) ([3e04787](https://github.com/linchpin/release-post/commit/3e04787cf70dbde3579dff398cff8f38458af2b2))
+
 ## [1.3.0](https://github.com/linchpin/release-post/compare/v1.2.0...v1.3.0) (2026-12-22)
 
 
