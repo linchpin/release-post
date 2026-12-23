@@ -190,6 +190,7 @@ Most release-please workflows only declare `release_created` in their `outputs` 
 | `release-notes` | no | `github.event.release.body` | Release notes markdown |
 | `release-url` | no | `github.event.release.html_url` | Canonical URL of the release |
 | `published-at` | no | `github.event.release.published_at` | When the release was published, ISO 8601 |
+| `private` | no | `github.event.repository.private` | Whether the repository is private, so the site can leave out links to it |
 | `prerelease` | no | `github.event.release.prerelease` | Skipped by the endpoint unless `force` is set |
 | `force` | no | `false` | Rewrite even when published or hand-edited |
 | `dry-run` | no | `false` | Print the payload, post nothing |
@@ -254,13 +255,15 @@ register the same contract under any namespace and callers pass it as `endpoint`
   "prerelease": false,
   "force": false,
   "product_type": "plugin",
-  "published_at": "2026-09-01T14:03:00Z"
+  "published_at": "2026-09-01T14:03:00Z",
+  "private": false
 }
 ```
 
 `product` may be an empty string, in which case the site derives a name from `repository`.
-`product_type` and `published_at` are left out when they are not set, and a site may ignore
-them.
+`product_type`, `published_at` and `private` are left out when they are not set, and a site
+may ignore them. When `private` is true, visitors cannot open `html_url` or the links in
+`body`.
 
 **Response.** HTTP `200` with a JSON body:
 
